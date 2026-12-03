@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-package it.eng.parer.crypto.web;
+package it.eng.parer.crypto.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -34,10 +34,11 @@ import it.eng.parer.crypto.model.verifica.CryptoAroMarcaComp;
  *
  * @author Quaranta_M
  */
-public class Util {
+public class VerificaFirmaTestUtil {
 
     public final static String SHA256RSA = "SHA256withRSA";
     public final static String XMLSHA256RSA = "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256";
+    public final static String SHA256ECDSA = "SHA256withECDSA";
     public final static String SHA1RSA = "SHA1withRSA";
     public final static String MD5RSA = "MD5withRSA";
 

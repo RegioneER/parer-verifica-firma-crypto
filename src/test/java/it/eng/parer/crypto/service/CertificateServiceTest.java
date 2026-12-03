@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-package it.eng.parer.crypto.web.unit;
+package it.eng.parer.crypto.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -22,21 +22,17 @@ import java.util.Base64;
 import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+
+import it.eng.parer.crypto.util.CryptoSpringBootTest;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
-
-import it.eng.parer.crypto.service.CertificateService;
 
 /**
  *
  * @author Snidero_L
  */
-@SpringBootTest(properties = {
-        "cron.ca.enable=false", "cron.crl.enable=false",
-        "spring.datasource.url=jdbc:h2:mem:cryptodb-test;DB_CLOSE_DELAY=-1",
-        "logging.level.root=INFO", "logging.level.it.eng.parer.crypto=INFO" })
-class CertificateTest {
+@CryptoSpringBootTest
+class CertificateServiceTest {
 
     private static final String CER_KEY_ID = "6109d2577f03a3d4b1ab9a18cc1333fbd793cee0";
     private static final String CER_SUBJECT_DN = "CN=Servizio di Certificazione per la Firma Digitale - CA2,OU=Servizio di certificazione,O=Lombardia Informatica S.p.A.,C=IT";

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-package it.eng.parer.crypto.web.unit;
+package it.eng.parer.crypto.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -29,7 +29,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 
@@ -40,29 +39,26 @@ import it.eng.crypto.exception.CryptoSignerException;
 import it.eng.crypto.utils.VerificheEnums;
 import it.eng.parer.crypto.model.CryptoEnums;
 import it.eng.parer.crypto.model.verifica.CryptoAroCompDoc;
+import it.eng.parer.crypto.model.verifica.CryptoAroContrMarcaComp;
 import it.eng.parer.crypto.model.verifica.CryptoAroFirmaComp;
+import it.eng.parer.crypto.model.verifica.CryptoAroMarcaComp;
 import it.eng.parer.crypto.model.verifica.input.CryptoDataToValidate;
 import it.eng.parer.crypto.model.verifica.input.CryptoDataToValidateMetadata;
 import it.eng.parer.crypto.model.verifica.input.CryptoDocumentoVersato;
 import it.eng.parer.crypto.model.verifica.input.CryptoProfiloVerifica;
 import it.eng.parer.crypto.model.verifica.input.TipologiaDataRiferimento;
-import it.eng.parer.crypto.service.CertificateService;
-import it.eng.parer.crypto.service.CrlService;
-import it.eng.parer.crypto.service.VerificaFirmaService;
 import it.eng.parer.crypto.service.model.CryptoDataToValidateData;
 import it.eng.parer.crypto.service.model.CryptoDataToValidateFile;
-import it.eng.parer.crypto.web.Util;
+import it.eng.parer.crypto.util.VerificaFirmaTestUtil;
+import it.eng.parer.crypto.util.CryptoSpringBootTest;
 
 /**
  *
  * @author Snidero_L
  */
-@SpringBootTest(properties = {
-        "cron.ca.enable=false", "cron.crl.enable=false",
-        "spring.datasource.url=jdbc:h2:mem:cryptodb-test;DB_CLOSE_DELAY=-1",
-        "logging.level.root=INFO", "logging.level.it.eng.parer.crypto=INFO" })
+@CryptoSpringBootTest
 @TestInstance(Lifecycle.PER_CLASS)
-class VerficaFirmaTest {
+class VerificaFirmaServiceTest {
 
     @Autowired
     private VerificaFirmaService verificaFirmaService;
@@ -190,7 +186,7 @@ class VerficaFirmaTest {
     void testXadesT_BES() throws Exception {
 
         // File fileWithSignature = new File(FILE_FOLDER + "/xades_T_1.xml");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // verificaFirme(componente, fileWithSignature, dataTest);
         Resource fileFirmato = resourceLoader.getResource("classpath:firme/xades_T_1.xml");
         CryptoDataToValidate input = new CryptoDataToValidate();
@@ -200,29 +196,34 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 3);
-        Util.assertNumeroDiMarcheOK(componente, 2);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 2);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.XADES_T,
-                Util.XMLSHA256RSA, 1);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1), SignerType.XADES_T,
-                Util.XMLSHA256RSA, 1);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(2), SignerType.XADES_BES,
-                Util.XMLSHA256RSA, 1);
-        Util.assertFormatoMarcaOK(componente.getAroMarcaComps().get(0), SignerType.XADES_T,
-                Util.SHA256RSA, 1);
-        Util.assertFormatoMarcaOK(componente.getAroMarcaComps().get(1), SignerType.XADES_T,
-                Util.SHA256RSA, 1);
-        Util.assertControlliFirmeOK(componente);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 3);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 2);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 2);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.XADES_T,
+                VerificaFirmaTestUtil.XMLSHA256RSA, 1);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1),
+                SignerType.XADES_T,
+                VerificaFirmaTestUtil.XMLSHA256RSA, 1);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(2),
+                SignerType.XADES_BES,
+                VerificaFirmaTestUtil.XMLSHA256RSA, 1);
+        VerificaFirmaTestUtil.assertFormatoMarcaOK(componente.getAroMarcaComps().get(0),
+                SignerType.XADES_T,
+                VerificaFirmaTestUtil.SHA256RSA, 1);
+        VerificaFirmaTestUtil.assertFormatoMarcaOK(componente.getAroMarcaComps().get(1),
+                SignerType.XADES_T,
+                VerificaFirmaTestUtil.SHA256RSA, 1);
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.MT_VERS_NORMA,
                 componente.getAroMarcaComps().get(0).getTmMarcaTemp());
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
                 VerificheEnums.TipoRifTemporale.MT_VERS_NORMA,
                 componente.getAroMarcaComps().get(1).getTmMarcaTemp());
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(2),
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(2),
                 VerificheEnums.TipoRifTemporale.DATA_FIRMA,
                 componente.getAroFirmaComps().get(2).getDtFirma());
 
@@ -231,7 +232,7 @@ class VerficaFirmaTest {
     @Test
     void testXML_SIG_CertRevocatoDataVersamento() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/xml_sig_controfirma_cert_rev.xml");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // versManager.setUseSigninTimeAsReferenceDate(false);
         // verificaFirme(componente, fileWithSignature, dataTest);
 
@@ -245,20 +246,22 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 2);
-        Util.assertNumeroDiMarcheOK(componente, 0);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 1);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.XML_DSIG,
-                Util.XMLSHA256RSA, 1);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1), SignerType.XML_DSIG,
-                Util.XMLSHA256RSA, 1);
-        Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 2);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.XML_DSIG,
+                VerificaFirmaTestUtil.XMLSHA256RSA, 1);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1),
+                SignerType.XML_DSIG,
+                VerificaFirmaTestUtil.XMLSHA256RSA, 1);
+        VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CRL, VerificheEnums.EsitoControllo.NON_NECESSARIO);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.DATA_VERS, dataTest);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
                 VerificheEnums.TipoRifTemporale.DATA_VERS, dataTest);
 
     }
@@ -266,8 +269,8 @@ class VerficaFirmaTest {
     @Test
     void testXML_SIG_CertRevocatoDataRiferimento() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/xml_sig_controfirma_cert_rev.xml");
-        // Util.useRifTempVers(versManager);
-        // Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        // VerificaFirmaTestUtil.useRifTempVers(versManager);
+        // Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
         // versManager.setUseSigninTimeAsReferenceDate(false);
         // verificaFirme(componente, fileWithSignature, rifVersato);
 
@@ -276,28 +279,30 @@ class VerficaFirmaTest {
         CryptoDataToValidate input = new CryptoDataToValidate();
         input.setContenuto(new CryptoDocumentoVersato("documento-principale",
                 IOUtils.toByteArray(fileFirmato.getURL())));
-        Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
 
         input.setTipologiaDataRiferimento(
                 TipologiaDataRiferimento.verificaAllaDataSpecifica(rifVersato.getTime()));
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 2);
-        Util.assertNumeroDiMarcheOK(componente, 0);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 1);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.XML_DSIG,
-                Util.XMLSHA256RSA, 1);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1), SignerType.XML_DSIG,
-                Util.XMLSHA256RSA, 1);
-        Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 2);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.XML_DSIG,
+                VerificaFirmaTestUtil.XMLSHA256RSA, 1);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1),
+                SignerType.XML_DSIG,
+                VerificaFirmaTestUtil.XMLSHA256RSA, 1);
+        VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CRL,
                 VerificheEnums.EsitoControllo.CERTIFICATO_REVOCATO);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.RIF_TEMP_VERS, rifVersato);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
                 VerificheEnums.TipoRifTemporale.RIF_TEMP_VERS, rifVersato);
 
     }
@@ -305,7 +310,7 @@ class VerficaFirmaTest {
     @Test
     void testP7M_PEM_SHA256() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/p7m_pem_sha256.pdf.p7m");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // verificaFirme(componente, fileWithSignature, dataTest);
         Resource fileFirmato = resourceLoader.getResource("classpath:firme/p7m_pem_sha256.pdf.p7m");
         CryptoDataToValidate input = new CryptoDataToValidate();
@@ -317,21 +322,22 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 1);
-        Util.assertNumeroDiMarcheOK(componente, 0);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.P7M,
-                Util.SHA256RSA, 1);
-        Util.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.P7M,
+                VerificaFirmaTestUtil.SHA256RSA, 1);
+        VerificaFirmaTestUtil.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
                 VerificheEnums.EsitoControllo.NON_AMMESSO_DELIB_45_CNIPA);
-        Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CERTIFICATO,
                 VerificheEnums.EsitoControllo.CERTIFICATO_SCADUTO);
-        Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CRL, VerificheEnums.EsitoControllo.NON_NECESSARIO);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.DATA_VERS, dataTest);
 
     }
@@ -344,7 +350,7 @@ class VerficaFirmaTest {
     @Test
     void testXML_SIG() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/xml_sig_enveloping.xml");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // verificaFirme(componente, fileWithSignature, dataTest);
         Resource fileFirmato = resourceLoader.getResource("classpath:firme/xml_sig_enveloping.xml");
         CryptoDataToValidate input = new CryptoDataToValidate();
@@ -355,21 +361,22 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 1);
-        Util.assertNumeroDiMarcheOK(componente, 0);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.XML_DSIG,
-                Util.XMLSHA256RSA, 1);
-        Util.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.XML_DSIG,
+                VerificaFirmaTestUtil.XMLSHA256RSA, 1);
+        VerificaFirmaTestUtil.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
                 VerificheEnums.EsitoControllo.NON_AMMESSO_DELIB_45_CNIPA);
-        Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CERTIFICATO,
                 VerificheEnums.EsitoControllo.CERTIFICATO_SCADUTO);
-        Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CRL, VerificheEnums.EsitoControllo.NON_NECESSARIO);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.DATA_VERS, dataTest);
 
     }
@@ -389,22 +396,23 @@ class VerficaFirmaTest {
                 new CryptoDataToValidateFile("documento-principale", fileFirmato.getFile()));
         CryptoDataToValidateMetadata metadata = new CryptoDataToValidateMetadata();
 
-        Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
         metadata.setTipologiaDataRiferimento(
                 TipologiaDataRiferimento.verificaAllaDataSpecifica(rifVersato.getTime()));
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(data,
                 metadata);
 
-        Util.assertNumeroDiFirmeOK(componente, 1);
-        Util.assertNumeroDiMarcheOK(componente, 0);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.CADES_BES,
-                Util.SHA256RSA, 1);
-        Util.assertControlliFirmeOK(componente);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.CADES_BES,
+                VerificaFirmaTestUtil.SHA256RSA, 1);
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.RIF_TEMP_VERS, rifVersato);
     }
 
@@ -416,8 +424,8 @@ class VerficaFirmaTest {
     @Test
     void testCadesBES() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/cades_bes.pdf.p7m");
-        // Util.useRifTempVers(versManager);
-        // Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        // VerificaFirmaTestUtil.useRifTempVers(versManager);
+        // Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
         // verificaFirme(componente, fileWithSignature, rifVersato);
 
         Resource fileFirmato = resourceLoader.getResource("classpath:firme/cades_bes.pdf.p7m");
@@ -425,30 +433,31 @@ class VerficaFirmaTest {
         input.setContenuto(new CryptoDocumentoVersato("documento-principale",
                 IOUtils.toByteArray(fileFirmato.getURL())));
         // input.setReferenceDateType(CryptoEnums.TipoRifTemporale.RIF_TEMP_VERS);
-        Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
         // input.setReferenceDate(rifVersato.getTime());
         input.setTipologiaDataRiferimento(
                 TipologiaDataRiferimento.verificaAllaDataSpecifica(rifVersato.getTime()));
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 1);
-        Util.assertNumeroDiMarcheOK(componente, 0);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.CADES_BES,
-                Util.SHA256RSA, 1);
-        Util.assertControlliFirmeOK(componente);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.CADES_BES,
+                VerificaFirmaTestUtil.SHA256RSA, 1);
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.RIF_TEMP_VERS, rifVersato);
     }
 
     @Test
     void test2CadesBES_CRL_Telecom() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/cades+cades_crl_non_conforme.pdf.p7m");
-        // Util.useRifTempVers(versManager);
-        // Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        // VerificaFirmaTestUtil.useRifTempVers(versManager);
+        // Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
         // verificaFirme(componente, fileWithSignature, rifVersato);
 
         Resource fileFirmato = resourceLoader
@@ -457,26 +466,28 @@ class VerficaFirmaTest {
         input.setContenuto(new CryptoDocumentoVersato("documento-principale",
                 IOUtils.toByteArray(fileFirmato.getURL())));
         // input.setReferenceDateType(CryptoEnums.TipoRifTemporale.RIF_TEMP_VERS);
-        Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
         // input.setReferenceDate(rifVersato.getTime());
         input.setTipologiaDataRiferimento(
                 TipologiaDataRiferimento.verificaAllaDataSpecifica(rifVersato.getTime()));
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 2);
-        Util.assertNumeroDiMarcheOK(componente, 0);
-        Util.assertNumeroDiBusteOK(componente, 2);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.CADES_BES,
-                Util.SHA256RSA, 1);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1), SignerType.CADES_BES,
-                Util.SHA256RSA, 2);
-        Util.assertControlliFirmeOK(componente);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 2);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 2);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.CADES_BES,
+                VerificaFirmaTestUtil.SHA256RSA, 1);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1),
+                SignerType.CADES_BES,
+                VerificaFirmaTestUtil.SHA256RSA, 2);
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.RIF_TEMP_VERS, rifVersato);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
                 VerificheEnums.TipoRifTemporale.RIF_TEMP_VERS, rifVersato);
     }
 
@@ -488,8 +499,8 @@ class VerficaFirmaTest {
     @Test
     void testCadesBES_Controfirme() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/cades_bes_controfirma.doc.p7m");
-        // Util.useRifTempVers(versManager);
-        // Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        // VerificaFirmaTestUtil.useRifTempVers(versManager);
+        // Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
         // verificaFirme(componente, fileWithSignature, rifVersato);
 
         Resource fileFirmato = resourceLoader
@@ -498,30 +509,32 @@ class VerficaFirmaTest {
         input.setContenuto(new CryptoDocumentoVersato("documento-principale",
                 IOUtils.toByteArray(fileFirmato.getURL())));
         // input.setReferenceDateType(CryptoEnums.TipoRifTemporale.RIF_TEMP_VERS);
-        Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
         // input.setReferenceDate(rifVersato.getTime());
         input.setTipologiaDataRiferimento(
                 TipologiaDataRiferimento.verificaAllaDataSpecifica(rifVersato.getTime()));
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 2);
-        Util.assertNumeroDiMarcheOK(componente, 0);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 1);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.CADES_BES,
-                Util.SHA256RSA, 1);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1), SignerType.CADES_BES,
-                Util.SHA256RSA, 1);
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 2);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.CADES_BES,
+                VerificaFirmaTestUtil.SHA256RSA, 1);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1),
+                SignerType.CADES_BES,
+                VerificaFirmaTestUtil.SHA256RSA, 1);
         CryptoAroFirmaComp aroFirmaFiglio = componente.getAroFirmaComps().get(0)
                 .getAroControfirmaFirmaFiglios().get(0).getAroFirmaFiglio();
         assertEquals("IT:SSSGPP47D19G570I", aroFirmaFiglio.getCdFirmatario());
 
-        Util.assertControlliFirmeOK(componente);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.RIF_TEMP_VERS, rifVersato);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
                 VerificheEnums.TipoRifTemporale.RIF_TEMP_VERS, rifVersato);
     }
 
@@ -529,8 +542,8 @@ class VerficaFirmaTest {
     void testCadesBES_Controfirma_CadesT() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER +
         // "/cades_bes_controfirma_cades_t.pdf.p7m");
-        // Util.useRifTempVers(versManager);
-        // Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        // VerificaFirmaTestUtil.useRifTempVers(versManager);
+        // Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
         // verificaFirme(componente, fileWithSignature, rifVersato);
 
         Resource fileFirmato = resourceLoader
@@ -538,25 +551,27 @@ class VerficaFirmaTest {
         CryptoDataToValidate input = new CryptoDataToValidate();
         input.setContenuto(new CryptoDocumentoVersato("documento-principale",
                 IOUtils.toByteArray(fileFirmato.getURL())));
-        Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
         input.setTipologiaDataRiferimento(
                 TipologiaDataRiferimento.verificaAllaDataSpecifica(rifVersato.getTime()));
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 2);
-        Util.assertNumeroDiMarcheOK(componente, 1);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 1);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.CADES_BES,
-                Util.SHA256RSA, 1);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1), SignerType.CADES_T,
-                Util.SHA256RSA, 1);
-        Util.assertControlliFirmeOK(componente);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 2);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.CADES_BES,
+                VerificaFirmaTestUtil.SHA256RSA, 1);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1),
+                SignerType.CADES_T,
+                VerificaFirmaTestUtil.SHA256RSA, 1);
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.RIF_TEMP_VERS, rifVersato);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
                 VerificheEnums.TipoRifTemporale.MT_VERS_NORMA,
                 componente.getAroMarcaComps().get(0).getTmMarcaTemp());
     }
@@ -569,8 +584,8 @@ class VerficaFirmaTest {
     @Test
     void testCadesBES_Pades_T() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/cades_bes+pades_t.pdf.p7m");
-        // Util.useRifTempVers(versManager);
-        // Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        // VerificaFirmaTestUtil.useRifTempVers(versManager);
+        // Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
         // verificaFirme(componente, fileWithSignature, rifVersato);
 
         Resource fileFirmato = resourceLoader
@@ -578,27 +593,30 @@ class VerficaFirmaTest {
         CryptoDataToValidate input = new CryptoDataToValidate();
         input.setContenuto(new CryptoDocumentoVersato("documento-principale",
                 IOUtils.toByteArray(fileFirmato.getURL())));
-        Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
         input.setTipologiaDataRiferimento(
                 TipologiaDataRiferimento.verificaAllaDataSpecifica(rifVersato.getTime()));
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 2);
-        Util.assertNumeroDiMarcheOK(componente, 1);
-        Util.assertNumeroDiBusteOK(componente, 2);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.CADES_BES,
-                Util.SHA256RSA, 1);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1), SignerType.PADES,
-                Util.SHA256RSA, 2);
-        Util.assertFormatoMarcaOK(componente.getAroMarcaComps().get(0), SignerType.PADES,
-                Util.SHA256RSA, 2);
-        Util.assertControlliFirmeOK(componente);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 2);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 2);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.CADES_BES,
+                VerificaFirmaTestUtil.SHA256RSA, 1);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1),
+                SignerType.PADES,
+                VerificaFirmaTestUtil.SHA256RSA, 2);
+        VerificaFirmaTestUtil.assertFormatoMarcaOK(componente.getAroMarcaComps().get(0),
+                SignerType.PADES,
+                VerificaFirmaTestUtil.SHA256RSA, 2);
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.RIF_TEMP_VERS, rifVersato);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
                 VerificheEnums.TipoRifTemporale.MT_VERS_NORMA,
                 componente.getAroMarcaComps().get(0).getTmMarcaTemp());
     }
@@ -606,7 +624,7 @@ class VerficaFirmaTest {
     @Test
     void testP7M_B64_DataFirma() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/p7m_b64.xml.p7m");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // verificaFirme(componente, fileWithSignature, dataTest);
 
         Resource fileFirmato = resourceLoader.getResource("classpath:firme/p7m_b64.xml.p7m");
@@ -619,31 +637,32 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 1);
-        Util.assertNumeroDiMarcheOK(componente, 0);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.P7M,
-                Util.SHA1RSA, 1);
-        Util.assertControlliFirmeOK(componente);
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.P7M,
+                VerificaFirmaTestUtil.SHA1RSA, 1);
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
 
-        Util.assertControlloFirmaSpecificoOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaSpecificoOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CATENA_TRUSTED,
                 VerificheEnums.EsitoControllo.POSITIVO);
-        Util.assertControlloFirmaSpecificoOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaSpecificoOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CATENA_TRUSTED_ABILITATO,
                 VerificheEnums.EsitoControllo.POSITIVO);
-        Util.assertControlloFirmaSpecificoOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaSpecificoOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CERTIFICATO, VerificheEnums.EsitoControllo.POSITIVO);
-        Util.assertControlloFirmaSpecificoOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaSpecificoOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CRITTOGRAFICO, VerificheEnums.EsitoControllo.POSITIVO);
-        Util.assertControlloFirmaSpecificoOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaSpecificoOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CRITTOGRAFICO_ABILITATO,
                 VerificheEnums.EsitoControllo.POSITIVO);
-        Util.assertControlloFirmaSpecificoOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaSpecificoOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CRL, VerificheEnums.EsitoControllo.POSITIVO);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.DATA_FIRMA,
                 componente.getAroFirmaComps().get(0).getDtFirma());
     }
@@ -651,37 +670,38 @@ class VerficaFirmaTest {
     @Test
     void testP7M_B64_RifTemp() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/p7m_b64.xml.p7m");
-        // Util.useRifTempVers(versManager);
-        // Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        // VerificaFirmaTestUtil.useRifTempVers(versManager);
+        // Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
         // verificaFirme(componente, fileWithSignature, rifVersato);
 
         Resource fileFirmato = resourceLoader.getResource("classpath:firme/p7m_b64.xml.p7m");
         CryptoDataToValidate input = new CryptoDataToValidate();
         input.setContenuto(new CryptoDocumentoVersato("documento-principale",
                 IOUtils.toByteArray(fileFirmato.getURL())));
-        Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
 
         input.setTipologiaDataRiferimento(
                 TipologiaDataRiferimento.verificaAllaDataSpecifica(rifVersato.getTime()));
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 1);
-        Util.assertNumeroDiMarcheOK(componente, 0);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.P7M,
-                Util.SHA1RSA, 1);
-        Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.P7M,
+                VerificaFirmaTestUtil.SHA1RSA, 1);
+        VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CATENA_TRUSTED,
                 VerificheEnums.EsitoControllo.NEGATIVO);
-        Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CERTIFICATO,
                 VerificheEnums.EsitoControllo.CERTIFICATO_SCADUTO);
-        Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CRL, VerificheEnums.EsitoControllo.NON_NECESSARIO);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.RIF_TEMP_VERS, rifVersato);
     }
 
@@ -692,7 +712,7 @@ class VerficaFirmaTest {
         CryptoDataToValidate input = new CryptoDataToValidate();
         input.setContenuto(new CryptoDocumentoVersato("documento-principale",
                 IOUtils.toByteArray(fileFirmato.getURL())));
-        Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
 
         input.setTipologiaDataRiferimento(
                 TipologiaDataRiferimento.verificaAllaDataSpecifica(rifVersato.getTime()));
@@ -701,22 +721,23 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 1);
-        Util.assertNumeroDiMarcheOK(componente, 0);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.P7M,
-                Util.SHA1RSA, 1);
-        Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.P7M,
+                VerificaFirmaTestUtil.SHA1RSA, 1);
+        VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CATENA_TRUSTED,
                 VerificheEnums.EsitoControllo.DISABILITATO);
-        Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CERTIFICATO,
                 VerificheEnums.EsitoControllo.DISABILITATO);
-        Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CRL, VerificheEnums.EsitoControllo.NON_NECESSARIO);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.RIF_TEMP_VERS, rifVersato);
     }
 
@@ -728,7 +749,7 @@ class VerficaFirmaTest {
     @Test
     void testCadesT_BES() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/cades_T_1.pdf.p7m");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // verificaFirme(componente, fileWithSignature, dataTest);
 
         Resource fileFirmato = resourceLoader.getResource("classpath:firme/cades_T_1.pdf.p7m");
@@ -739,27 +760,31 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 3);
-        Util.assertNumeroDiMarcheOK(componente, 1);
-        Util.assertNumeroDiBusteOK(componente, 2);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.CADES_T,
-                Util.SHA256RSA, 1);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1), SignerType.CADES_BES,
-                Util.SHA256RSA, 2);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(2), SignerType.CADES_BES,
-                Util.SHA256RSA, 2);
-        Util.assertFormatoMarcaOK(componente.getAroMarcaComps().get(0), SignerType.CADES_T,
-                Util.SHA256RSA, 1);
-        Util.assertControlliFirmeOK(componente);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 3);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 2);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.CADES_T,
+                VerificaFirmaTestUtil.SHA256RSA, 1);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1),
+                SignerType.CADES_BES,
+                VerificaFirmaTestUtil.SHA256RSA, 2);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(2),
+                SignerType.CADES_BES,
+                VerificaFirmaTestUtil.SHA256RSA, 2);
+        VerificaFirmaTestUtil.assertFormatoMarcaOK(componente.getAroMarcaComps().get(0),
+                SignerType.CADES_T,
+                VerificaFirmaTestUtil.SHA256RSA, 1);
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.MT_VERS_NORMA,
                 componente.getAroMarcaComps().get(0).getTmMarcaTemp());
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
                 VerificheEnums.TipoRifTemporale.DATA_FIRMA,
                 componente.getAroFirmaComps().get(1).getDtFirma());
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(2),
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(2),
                 VerificheEnums.TipoRifTemporale.DATA_FIRMA,
                 componente.getAroFirmaComps().get(2).getDtFirma());
     }
@@ -768,7 +793,7 @@ class VerficaFirmaTest {
     void testCadesT_BES_TSR() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/cades_T_1.pdf.p7m");
         // File marcaDetached = new File(FILE_FOLDER + "/cades_T_1.pdf.p7m.tsr");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // verificaFirme(componente, fileWithSignature, sottoComponente, marcaDetached, dataTest);
 
         Resource fileFirmato = resourceLoader.getResource("classpath:firme/cades_T_1.pdf.p7m");
@@ -785,41 +810,46 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 3);
-        Util.assertNumeroDiMarcheOK(componente, 2);
-        // Util.assertNumeroDiFirmeSottoComponenteOK(sottoComponente, 0);
-        // Util.assertNumeroDiMarcheSottoComponenteOK(sottoComponente, 1);
-        Util.assertNumeroDiBusteOK(componente, 2);
-        // Util.assertNumeroDiBusteSottoComponenteOK(sottoComponente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.CADES_T,
-                Util.SHA256RSA, 1);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1), SignerType.CADES_BES,
-                Util.SHA256RSA, 2);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(2), SignerType.CADES_BES,
-                Util.SHA256RSA, 2);
-        Util.assertFormatoMarcaOK(componente.getAroMarcaComps().get(0), SignerType.TSR,
-                Util.SHA1RSA, 1);
-        Util.assertFormatoMarcaOK(componente.getAroMarcaComps().get(1), SignerType.CADES_T,
-                Util.SHA256RSA, 1);
-        // Util.assertFormatoMarcaOK(sottoComponente.getAroBustaCrittogs().get(0).getAroMarcaComps().get(0),
-        // SignerType.TSR, Util.SHA1RSA, 1);
-        Util.assertControlliFirmeOK(componente);
-        Util.assertControlliMarcaOK(componente.getAroMarcaComps().get(1));
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 3);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 2);
+        // VerificaFirmaTestUtil.assertNumeroDiFirmeSottoComponenteOK(sottoComponente, 0);
+        // VerificaFirmaTestUtil.assertNumeroDiMarcheSottoComponenteOK(sottoComponente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 2);
+        // VerificaFirmaTestUtil.assertNumeroDiBusteSottoComponenteOK(sottoComponente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.CADES_T,
+                VerificaFirmaTestUtil.SHA256RSA, 1);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1),
+                SignerType.CADES_BES,
+                VerificaFirmaTestUtil.SHA256RSA, 2);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(2),
+                SignerType.CADES_BES,
+                VerificaFirmaTestUtil.SHA256RSA, 2);
+        VerificaFirmaTestUtil.assertFormatoMarcaOK(componente.getAroMarcaComps().get(0),
+                SignerType.TSR,
+                VerificaFirmaTestUtil.SHA1RSA, 1);
+        VerificaFirmaTestUtil.assertFormatoMarcaOK(componente.getAroMarcaComps().get(1),
+                SignerType.CADES_T,
+                VerificaFirmaTestUtil.SHA256RSA, 1);
+        // VerificaFirmaTestUtil.assertFormatoMarcaOK(sottoComponente.getAroBustaCrittogs().get(0).getAroMarcaComps().get(0),
+        // SignerType.TSR, VerificaFirmaTestUtil.SHA1RSA, 1);
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
+        VerificaFirmaTestUtil.assertControlliMarcaOK(componente.getAroMarcaComps().get(1));
         assertEquals("documento-principale", componente.getAroMarcaComps().get(1).getIdMarca());
         assertEquals("tsr-versato", componente.getAroMarcaComps().get(0).getIdMarca());
 
-        // Util.assertControlloMarcaKO(sottoComponente.getAroBustaCrittogs().get(0).getAroMarcaComps().get(0),
+        // VerificaFirmaTestUtil.assertControlloMarcaKO(sottoComponente.getAroBustaCrittogs().get(0).getAroMarcaComps().get(0),
         // VerificheEnums.TipoControlli.CATENA_TRUSTED, VerificheEnums.EsitoControllo.NEGATIVO);
-        // Util.assertControlloMarcaKO(sottoComponente.getAroBustaCrittogs().get(0).getAroMarcaComps().get(0),
+        // VerificaFirmaTestUtil.assertControlloMarcaKO(sottoComponente.getAroBustaCrittogs().get(0).getAroMarcaComps().get(0),
         // VerificheEnums.TipoControlli.CRL, VerificheEnums.EsitoControllo.NON_NECESSARIO);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.MT_VERS_NORMA,
                 componente.getAroMarcaComps().get(1).getTmMarcaTemp());
-        // Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
+        // VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
         // VerificheEnums.TipoRifTemporale.MT_VERS_NORMA,
         // sottoComponente.getAroBustaCrittogs().get(0).getAroMarcaComps().get(0).getTmMarcaTemp());
-        // Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(2),
+        // VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(2),
         // VerificheEnums.TipoRifTemporale.MT_VERS_NORMA,
         // sottoComponente.getAroBustaCrittogs().get(0).getAroMarcaComps().get(0).getTmMarcaTemp());
     }
@@ -828,7 +858,7 @@ class VerficaFirmaTest {
     void testFileNonFirmato_TSR() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/test_non_firma.xml");
         // File marcaDetached = new File(FILE_FOLDER + "/test_non_firma.xml.tsr");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // verificaFirme(componente, fileWithSignature, sottoComponente, marcaDetached, dataTest);
 
         Resource fileFirmato = resourceLoader.getResource("classpath:firme/test_non_firma.xml");
@@ -848,21 +878,22 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 0);
-        Util.assertNumeroDiMarcheOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 1);
         assertEquals("tsr-versato", componente.getAroMarcaComps().get(0).getIdMarca());
-        // Util.assertNumeroDiFirmeSottoComponenteOK(sottoComponente, 0);
-        // Util.assertNumeroDiMarcheSottoComponenteOK(sottoComponente, 1);
-        // Util.assertNumeroDiBusteSottoComponenteOK(sottoComponente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        // Util.assertFormatoMarcaOK(sottoComponente.getAroBustaCrittogs().get(0).getAroMarcaComps().get(0),
-        // SignerType.TSR, Util.SHA1RSA, 1);
-        Util.assertFormatoMarcaOK(componente.getAroMarcaComps().get(0), SignerType.TSR,
-                Util.SHA1RSA, 1);
+        // VerificaFirmaTestUtil.assertNumeroDiFirmeSottoComponenteOK(sottoComponente, 0);
+        // VerificaFirmaTestUtil.assertNumeroDiMarcheSottoComponenteOK(sottoComponente, 1);
+        // VerificaFirmaTestUtil.assertNumeroDiBusteSottoComponenteOK(sottoComponente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        // VerificaFirmaTestUtil.assertFormatoMarcaOK(sottoComponente.getAroBustaCrittogs().get(0).getAroMarcaComps().get(0),
+        // SignerType.TSR, VerificaFirmaTestUtil.SHA1RSA, 1);
+        VerificaFirmaTestUtil.assertFormatoMarcaOK(componente.getAroMarcaComps().get(0),
+                SignerType.TSR,
+                VerificaFirmaTestUtil.SHA1RSA, 1);
 
-        Util.assertControlliFirmeOK(componente);
-        // Util.assertControlliMarcaOK(sottoComponente.getAroBustaCrittogs().get(0).getAroMarcaComps().get(0));
-        Util.assertControlliMarcaOK(componente.getAroMarcaComps().get(0));
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
+        // VerificaFirmaTestUtil.assertControlliMarcaOK(sottoComponente.getAroBustaCrittogs().get(0).getAroMarcaComps().get(0));
+        VerificaFirmaTestUtil.assertControlliMarcaOK(componente.getAroMarcaComps().get(0));
 
     }
 
@@ -870,7 +901,7 @@ class VerficaFirmaTest {
     void testP7M_TSR() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/firma.tsr.p7m");
         // File marcaDetached = new File(FILE_FOLDER + "/firma.tsr.p7m.tsr");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // verificaFirme(componente, fileWithSignature, sottoComponente, marcaDetached, dataTest);
         //
         Resource fileFirmato = resourceLoader.getResource("classpath:firme/firma.tsr.p7m");
@@ -886,30 +917,32 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 1);
-        Util.assertNumeroDiMarcheOK(componente, 2);
-        Util.assertNumeroTotaleComponentiVersati(componente, 2);
-        // Util.assertNumeroDiFirmeSottoComponenteOK(sottoComponente, 0);
-        // Util.assertNumeroDiMarcheSottoComponenteOK(sottoComponente, 1);
-        Util.assertNumeroDiBusteOK(componente, 2);
-        // Util.assertNumeroDiBusteSottoComponenteOK(sottoComponente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.CADES_BES,
-                Util.SHA256RSA, 1);
-        // Util.assertFormatoMarcaOK(sottoComponente.getAroBustaCrittogs().get(0).getAroMarcaComps().get(0),
-        // SignerType.TSR, Util.SHA1RSA, 1);
-        Util.assertFormatoMarcaOK(componente.getAroMarcaComps().get(1), SignerType.TSR,
-                Util.SHA1RSA, 2);
-        Util.assertControlloConformitaMarca(componente.getAroMarcaComps().get(1),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 2);
+        VerificaFirmaTestUtil.assertNumeroTotaleComponentiVersati(componente, 2);
+        // VerificaFirmaTestUtil.assertNumeroDiFirmeSottoComponenteOK(sottoComponente, 0);
+        // VerificaFirmaTestUtil.assertNumeroDiMarcheSottoComponenteOK(sottoComponente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 2);
+        // VerificaFirmaTestUtil.assertNumeroDiBusteSottoComponenteOK(sottoComponente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.CADES_BES,
+                VerificaFirmaTestUtil.SHA256RSA, 1);
+        // VerificaFirmaTestUtil.assertFormatoMarcaOK(sottoComponente.getAroBustaCrittogs().get(0).getAroMarcaComps().get(0),
+        // SignerType.TSR, VerificaFirmaTestUtil.SHA1RSA, 1);
+        VerificaFirmaTestUtil.assertFormatoMarcaOK(componente.getAroMarcaComps().get(1),
+                SignerType.TSR,
+                VerificaFirmaTestUtil.SHA1RSA, 2);
+        VerificaFirmaTestUtil.assertControlloConformitaMarca(componente.getAroMarcaComps().get(1),
                 VerificheEnums.EsitoControllo.FORMATO_NON_CONOSCIUTO);
-        Util.assertControlliFirmeOK(componente);
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
 
-        Util.assertControlloMarcaKO(componente.getAroMarcaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloMarcaKO(componente.getAroMarcaComps().get(0),
                 VerificheEnums.TipoControlli.CATENA_TRUSTED,
                 VerificheEnums.EsitoControllo.NEGATIVO);
-        Util.assertControlloMarcaKO(componente.getAroMarcaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloMarcaKO(componente.getAroMarcaComps().get(0),
                 VerificheEnums.TipoControlli.CRL, VerificheEnums.EsitoControllo.NON_NECESSARIO);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.MT_VERS_NORMA,
                 componente.getAroMarcaComps().get(0).getTmMarcaTemp());
     }
@@ -917,7 +950,7 @@ class VerficaFirmaTest {
     @Test
     void testP7M_MD5() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/p7m_md5.pdf.p7m");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // versManager.setUseSigninTimeAsReferenceDate(false);
         // verificaFirme(componente, fileWithSignature, dataTest);
 
@@ -931,31 +964,32 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 1);
-        Util.assertNumeroDiMarcheOK(componente, 0);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.P7M, Util.MD5RSA,
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.P7M, VerificaFirmaTestUtil.MD5RSA,
                 1);
-        Util.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
                 VerificheEnums.EsitoControllo.NON_AMMESSO_DELIB_45_CNIPA);
-        // Util.assertControlloFirmaSpecificoOK(componente.getAroFirmaComps().get(0),
+        // VerificaFirmaTestUtil.assertControlloFirmaSpecificoOK(componente.getAroFirmaComps().get(0),
         // VerificheEnums.TipoControlli.CATENA_TRUSTED, VerificheEnums.EsitoControllo.POSITIVO);
-        Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CERTIFICATO,
                 VerificheEnums.EsitoControllo.CERTIFICATO_ERRATO);
-        Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CRL, VerificheEnums.EsitoControllo.NON_NECESSARIO);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.DATA_VERS, dataTest);
     }
 
     @Test
     void testTSD_Cades_BES() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/tsd_cades_bes.p7m.tsd");
-        // Util.useRifTempVers(versManager);
-        // Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        // VerificaFirmaTestUtil.useRifTempVers(versManager);
+        // Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
         // verificaFirme(componente, fileWithSignature, rifVersato);
 
         Resource fileFirmato = resourceLoader.getResource("classpath:firme/tsd_cades_bes.p7m.tsd");
@@ -963,35 +997,71 @@ class VerficaFirmaTest {
         CryptoDataToValidate input = new CryptoDataToValidate();
         input.setContenuto(new CryptoDocumentoVersato("documento-principale",
                 IOUtils.toByteArray(fileFirmato.getURL())));
-        Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
 
         input.setTipologiaDataRiferimento(
                 TipologiaDataRiferimento.verificaAllaDataSpecifica(rifVersato.getTime()));
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 1);
-        Util.assertNumeroDiMarcheOK(componente, 1);
-        Util.assertNumeroDiBusteOK(componente, 2);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.CADES_BES,
-                Util.SHA256RSA, 2);
-        Util.assertFormatoMarcaOK(componente.getAroMarcaComps().get(0), SignerType.TSD,
-                Util.SHA256RSA, 1);
-        Util.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 2);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.CADES_BES,
+                VerificaFirmaTestUtil.SHA256RSA, 2);
+        VerificaFirmaTestUtil.assertFormatoMarcaOK(componente.getAroMarcaComps().get(0),
+                SignerType.TSD,
+                VerificaFirmaTestUtil.SHA256RSA, 1);
+        VerificaFirmaTestUtil.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
                 VerificheEnums.EsitoControllo.POSITIVO);
-        Util.assertControlliFirmeOK(componente);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.MT_VERS_NORMA,
                 componente.getAroMarcaComps().get(0).getTmMarcaTemp());
+    }
+
+    /**
+     * TSD con marca temporale firmata ECDSA (Namirial): il controllo crittografico della marca non
+     * deve fallire per algoritmo di firma non RSA e l'algoritmo deve essere riportato
+     * correttamente. Le CA/CRL della TSA non sono caricate: non si verificano catena e CRL.
+     */
+    @Test
+    void testTSD_Cades_BES_MarcaEcdsa() throws Exception {
+        Resource fileFirmato = resourceLoader
+                .getResource("classpath:firme/tsd_cades_bes_tsa_ecdsa.tsd");
+
+        CryptoDataToValidate input = new CryptoDataToValidate();
+        input.setContenuto(new CryptoDocumentoVersato("documento-principale",
+                IOUtils.toByteArray(fileFirmato.getURL())));
+        Date rifVersato = VerificaFirmaTestUtil.getDate(1, Calendar.DECEMBER, 2026);
+        input.setTipologiaDataRiferimento(
+                TipologiaDataRiferimento.verificaAllaDataSpecifica(rifVersato.getTime()));
+
+        CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
+
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 2);
+        CryptoAroMarcaComp marca = componente.getAroMarcaComps().get(0);
+        VerificaFirmaTestUtil.assertFormatoMarcaOK(marca, SignerType.TSD,
+                VerificaFirmaTestUtil.SHA256ECDSA, 1);
+        VerificaFirmaTestUtil.assertControlloConformitaMarca(marca,
+                VerificheEnums.EsitoControllo.POSITIVO);
+        for (CryptoAroContrMarcaComp controllo : marca.getAroContrMarcaComps()) {
+            if (VerificheEnums.TipoControlli.CRITTOGRAFICO.name().equals(controllo.getTiContr())) {
+                assertEquals(VerificheEnums.EsitoControllo.POSITIVO.name(),
+                        controllo.getTiEsitoContrMarca());
+            }
+        }
     }
 
     @Test
     void testTSR_VersatoComeComponente() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/cades_T_1.pdf.p7m.tsr");
-        // Util.useRifTempVers(versManager);
-        // Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        // VerificaFirmaTestUtil.useRifTempVers(versManager);
+        // Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
         // verificaFirme(componente, fileWithSignature, rifVersato);
 
         Resource fileFirmato = resourceLoader.getResource("classpath:firme/cades_T_1.pdf.p7m.tsr");
@@ -999,25 +1069,26 @@ class VerficaFirmaTest {
         CryptoDataToValidate input = new CryptoDataToValidate();
         input.setContenuto(new CryptoDocumentoVersato("documento-principale",
                 IOUtils.toByteArray(fileFirmato.getURL())));
-        Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
         input.setTipologiaDataRiferimento(
                 TipologiaDataRiferimento.verificaAllaDataSpecifica(rifVersato.getTime()));
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 0);
-        Util.assertNumeroDiMarcheOK(componente, 1);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoMarcaOK(componente.getAroMarcaComps().get(0), SignerType.TSR,
-                Util.SHA1RSA, 1);
-        Util.assertControlloConformitaMarca(componente.getAroMarcaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoMarcaOK(componente.getAroMarcaComps().get(0),
+                SignerType.TSR,
+                VerificaFirmaTestUtil.SHA1RSA, 1);
+        VerificaFirmaTestUtil.assertControlloConformitaMarca(componente.getAroMarcaComps().get(0),
                 VerificheEnums.EsitoControllo.FORMATO_NON_CONOSCIUTO);
-        Util.assertControlliFirmeOK(componente);
-        Util.assertControlloMarcaKO(componente.getAroMarcaComps().get(0),
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
+        VerificaFirmaTestUtil.assertControlloMarcaKO(componente.getAroMarcaComps().get(0),
                 VerificheEnums.TipoControlli.CATENA_TRUSTED,
                 VerificheEnums.EsitoControllo.NEGATIVO);
-        Util.assertControlloMarcaKO(componente.getAroMarcaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloMarcaKO(componente.getAroMarcaComps().get(0),
                 VerificheEnums.TipoControlli.CRL, VerificheEnums.EsitoControllo.NON_NECESSARIO);
 
     }
@@ -1025,7 +1096,7 @@ class VerficaFirmaTest {
     @Test
     void testTSD_Cades_T() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/tsd_cades_T.pdf.p7m.tsd");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // verificaFirme(componente, fileWithSignature, dataTest);
         Resource fileFirmato = resourceLoader
                 .getResource("classpath:firme/tsd_cades_T.pdf.p7m.tsd");
@@ -1037,34 +1108,39 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 3);
-        Util.assertNumeroDiMarcheOK(componente, 2);
-        Util.assertNumeroDiBusteOK(componente, 3);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.CADES_T,
-                Util.SHA256RSA, 2);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1), SignerType.CADES_BES,
-                Util.SHA256RSA, 3);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(2), SignerType.CADES_BES,
-                Util.SHA256RSA, 3);
-        Util.assertFormatoMarcaOK(componente.getAroMarcaComps().get(0), SignerType.TSD,
-                Util.SHA1RSA, 1);
-        Util.assertFormatoMarcaOK(componente.getAroMarcaComps().get(1), SignerType.CADES_T,
-                Util.SHA256RSA, 2);
-        Util.assertControlliFirmeOK(componente);
-        Util.assertControlloMarcaKO(componente.getAroMarcaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 3);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 2);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 3);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.CADES_T,
+                VerificaFirmaTestUtil.SHA256RSA, 2);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1),
+                SignerType.CADES_BES,
+                VerificaFirmaTestUtil.SHA256RSA, 3);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(2),
+                SignerType.CADES_BES,
+                VerificaFirmaTestUtil.SHA256RSA, 3);
+        VerificaFirmaTestUtil.assertFormatoMarcaOK(componente.getAroMarcaComps().get(0),
+                SignerType.TSD,
+                VerificaFirmaTestUtil.SHA1RSA, 1);
+        VerificaFirmaTestUtil.assertFormatoMarcaOK(componente.getAroMarcaComps().get(1),
+                SignerType.CADES_T,
+                VerificaFirmaTestUtil.SHA256RSA, 2);
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
+        VerificaFirmaTestUtil.assertControlloMarcaKO(componente.getAroMarcaComps().get(0),
                 VerificheEnums.TipoControlli.CATENA_TRUSTED,
                 VerificheEnums.EsitoControllo.NEGATIVO);
-        Util.assertControlloMarcaKO(componente.getAroMarcaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloMarcaKO(componente.getAroMarcaComps().get(0),
                 VerificheEnums.TipoControlli.CRL, VerificheEnums.EsitoControllo.NON_NECESSARIO);
-        Util.assertControlliMarcaOK(componente.getAroMarcaComps().get(1));
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlliMarcaOK(componente.getAroMarcaComps().get(1));
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.MT_VERS_NORMA,
                 componente.getAroMarcaComps().get(1).getTmMarcaTemp());
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
                 VerificheEnums.TipoRifTemporale.MT_VERS_NORMA,
                 componente.getAroMarcaComps().get(0).getTmMarcaTemp());
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(2),
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(2),
                 VerificheEnums.TipoRifTemporale.MT_VERS_NORMA,
                 componente.getAroMarcaComps().get(0).getTmMarcaTemp());
     }
@@ -1073,7 +1149,7 @@ class VerficaFirmaTest {
     void testTSD_Cades_T_TSR() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/tsd_cades_T.pdf.p7m.tsd");
         // File marcaDetached = new File(FILE_FOLDER + "/tsd_cades_T.pdf.p7m.tsd.tsr");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // verificaFirme(componente, fileWithSignature, sottoComponente, marcaDetached, dataTest);
 
         Resource fileFirmato = resourceLoader
@@ -1092,46 +1168,52 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 3);
-        Util.assertNumeroDiMarcheOK(componente, 3);
-        Util.assertNumeroDiBusteOK(componente, 3);
-        // Util.assertNumeroDiFirmeSottoComponenteOK(sottoComponente, 0);
-        // Util.assertNumeroDiMarcheSottoComponenteOK(sottoComponente, 1);
-        // Util.assertNumeroDiBusteSottoComponenteOK(sottoComponente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.CADES_T,
-                Util.SHA256RSA, 2);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1), SignerType.CADES_BES,
-                Util.SHA256RSA, 3);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(2), SignerType.CADES_BES,
-                Util.SHA256RSA, 3);
-        Util.assertFormatoMarcaOK(componente.getAroMarcaComps().get(1), SignerType.TSD,
-                Util.SHA1RSA, 1);
-        Util.assertFormatoMarcaOK(componente.getAroMarcaComps().get(2), SignerType.CADES_T,
-                Util.SHA256RSA, 2);
-        // Util.assertFormatoMarcaOK(sottoComponente.getAroBustaCrittogs().get(0).getAroMarcaComps().get(0),
-        // SignerType.TSR, Util.SHA1RSA, 1);
-        Util.assertFormatoMarcaOK(componente.getMarche("marca-detached").get(0), SignerType.TSR,
-                Util.SHA1RSA, 1);
-        Util.assertControlliFirmeOK(componente);
-        Util.assertControlloMarcaKO(componente.getAroMarcaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 3);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 3);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 3);
+        // VerificaFirmaTestUtil.assertNumeroDiFirmeSottoComponenteOK(sottoComponente, 0);
+        // VerificaFirmaTestUtil.assertNumeroDiMarcheSottoComponenteOK(sottoComponente, 1);
+        // VerificaFirmaTestUtil.assertNumeroDiBusteSottoComponenteOK(sottoComponente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.CADES_T,
+                VerificaFirmaTestUtil.SHA256RSA, 2);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(1),
+                SignerType.CADES_BES,
+                VerificaFirmaTestUtil.SHA256RSA, 3);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(2),
+                SignerType.CADES_BES,
+                VerificaFirmaTestUtil.SHA256RSA, 3);
+        VerificaFirmaTestUtil.assertFormatoMarcaOK(componente.getAroMarcaComps().get(1),
+                SignerType.TSD,
+                VerificaFirmaTestUtil.SHA1RSA, 1);
+        VerificaFirmaTestUtil.assertFormatoMarcaOK(componente.getAroMarcaComps().get(2),
+                SignerType.CADES_T,
+                VerificaFirmaTestUtil.SHA256RSA, 2);
+        // VerificaFirmaTestUtil.assertFormatoMarcaOK(sottoComponente.getAroBustaCrittogs().get(0).getAroMarcaComps().get(0),
+        // SignerType.TSR, VerificaFirmaTestUtil.SHA1RSA, 1);
+        VerificaFirmaTestUtil.assertFormatoMarcaOK(componente.getMarche("marca-detached").get(0),
+                SignerType.TSR,
+                VerificaFirmaTestUtil.SHA1RSA, 1);
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
+        VerificaFirmaTestUtil.assertControlloMarcaKO(componente.getAroMarcaComps().get(0),
                 VerificheEnums.TipoControlli.CATENA_TRUSTED,
                 VerificheEnums.EsitoControllo.NEGATIVO);
-        Util.assertControlloMarcaKO(componente.getAroMarcaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloMarcaKO(componente.getAroMarcaComps().get(0),
                 VerificheEnums.TipoControlli.CRL, VerificheEnums.EsitoControllo.NON_NECESSARIO);
-        Util.assertControlloMarcaKO(componente.getAroMarcaComps().get(1),
+        VerificaFirmaTestUtil.assertControlloMarcaKO(componente.getAroMarcaComps().get(1),
                 VerificheEnums.TipoControlli.CATENA_TRUSTED,
                 VerificheEnums.EsitoControllo.NEGATIVO);
-        Util.assertControlloMarcaKO(componente.getAroMarcaComps().get(1),
+        VerificaFirmaTestUtil.assertControlloMarcaKO(componente.getAroMarcaComps().get(1),
                 VerificheEnums.TipoControlli.CRL, VerificheEnums.EsitoControllo.NON_NECESSARIO);
-        Util.assertControlliMarcaOK(componente.getAroMarcaComps().get(2));
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlliMarcaOK(componente.getAroMarcaComps().get(2));
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.MT_VERS_NORMA,
                 componente.getAroMarcaComps().get(2).getTmMarcaTemp());
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(1),
                 VerificheEnums.TipoRifTemporale.MT_VERS_NORMA,
                 componente.getAroMarcaComps().get(1).getTmMarcaTemp());
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(2),
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(2),
                 VerificheEnums.TipoRifTemporale.MT_VERS_NORMA,
                 componente.getAroMarcaComps().get(1).getTmMarcaTemp());
     }
@@ -1157,8 +1239,8 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 2);
-        Util.assertNumeroDiMarcheOK(componente, 2);
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 2);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 2);
 
         long expectedTimestamp = 1_545_058_728_000L;
         long actualTimestamp = componente.getAroMarcaComps().get(0).getTmMarcaTemp().getTime();
@@ -1178,7 +1260,7 @@ class VerficaFirmaTest {
     @Test
     void testPades() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/pades.pdf");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // verificaFirme(componente, fileWithSignature, dataTest);
 
         Resource fileFirmato = resourceLoader.getResource("classpath:firme/pades.pdf");
@@ -1187,24 +1269,25 @@ class VerficaFirmaTest {
         input.setContenuto(
                 new CryptoDocumentoVersato("pades", IOUtils.toByteArray(fileFirmato.getURL())));
         // input.setReferenceDateType(CryptoEnums.TipoRifTemporale.DATA_FIRMA);
-        //// Date dataRiferimento = Util.getDate(10, Calendar.JUNE, 2014);
+        //// Date dataRiferimento = VerificaFirmaTestUtil.getDate(10, Calendar.JUNE, 2014);
         // input.setReferenceDate(dataTest.getTime());
         // input.setUseSigningDate(true);
         input.setTipologiaDataRiferimento(TipologiaDataRiferimento.verificaAllaDataDiFirma());
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 1);
-        Util.assertNumeroDiMarcheOK(componente, 0);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.PADES,
-                Util.SHA256RSA, 1);
-        Util.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.PADES,
+                VerificaFirmaTestUtil.SHA256RSA, 1);
+        VerificaFirmaTestUtil.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
                 VerificheEnums.EsitoControllo.POSITIVO);
-        Util.assertControlliFirmeOK(componente);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.DATA_FIRMA,
                 componente.getAroFirmaComps().get(0).getDtFirma());
     }
@@ -1217,7 +1300,7 @@ class VerficaFirmaTest {
     @Test
     void testPDFSig() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/pdf_dsig.pdf");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // verificaFirme(componente, fileWithSignature, dataTest);
         Resource fileFirmato = resourceLoader.getResource("classpath:firme/pdf_dsig.pdf");
 
@@ -1231,17 +1314,18 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 1);
-        Util.assertNumeroDiMarcheOK(componente, 0);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.PDF_DSIG,
-                Util.SHA1RSA, 1);
-        Util.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.PDF_DSIG,
+                VerificaFirmaTestUtil.SHA1RSA, 1);
+        VerificaFirmaTestUtil.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
                 VerificheEnums.EsitoControllo.POSITIVO);
-        Util.assertControlliFirmeOK(componente);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.DATA_FIRMA,
                 componente.getAroFirmaComps().get(0).getDtFirma());
     }
@@ -1249,7 +1333,7 @@ class VerficaFirmaTest {
     @Test
     void testPDFSigScaduta() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/pdf_dsig_scaduta.pdf");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // verificaFirme(componente, fileWithSignature, dataTest);
 
         Resource fileFirmato = resourceLoader.getResource("classpath:firme/pdf_dsig_scaduta.pdf");
@@ -1264,22 +1348,23 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 1);
-        Util.assertNumeroDiMarcheOK(componente, 0);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.PDF_DSIG,
-                Util.SHA1RSA, 1);
-        Util.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.PDF_DSIG,
+                VerificaFirmaTestUtil.SHA1RSA, 1);
+        VerificaFirmaTestUtil.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
                 VerificheEnums.EsitoControllo.NON_AMMESSO_DELIB_45_CNIPA);
-        Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CATENA_TRUSTED,
                 VerificheEnums.EsitoControllo.NEGATIVO);
-        Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CRL,
                 VerificheEnums.EsitoControllo.CRL_NON_SCARICABILE);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.DATA_FIRMA,
                 componente.getAroFirmaComps().get(0).getDtFirma());
     }
@@ -1292,7 +1377,7 @@ class VerficaFirmaTest {
     @Test
     void testCadesBES_ErroreCrittografico() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/cades_bes_errore_critto.p7m");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // verificaFirme(componente, fileWithSignature, dataTest);
 
         Resource fileFirmato = resourceLoader
@@ -1308,16 +1393,17 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 1);
-        Util.assertNumeroDiMarcheOK(componente, 0);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.CADES_BES,
-                Util.SHA256RSA, 1);
-        Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.CADES_BES,
+                VerificaFirmaTestUtil.SHA256RSA, 1);
+        VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CRITTOGRAFICO);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.DATA_FIRMA,
                 componente.getAroFirmaComps().get(0).getDtFirma());
     }
@@ -1330,8 +1416,8 @@ class VerficaFirmaTest {
     @Test
     void testM7M() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/m7m_ok.pdf.m7m");
-        // Util.useRifTempVers(versManager);
-        // Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        // VerificaFirmaTestUtil.useRifTempVers(versManager);
+        // Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
         // verificaFirme(componente, fileWithSignature, rifVersato);
 
         Resource fileFirmato = resourceLoader.getResource("classpath:firme/m7m_ok.pdf.m7m");
@@ -1340,7 +1426,7 @@ class VerficaFirmaTest {
         input.setContenuto(new CryptoDocumentoVersato("documento-principale",
                 IOUtils.toByteArray(fileFirmato.getURL())));
         // input.setReferenceDateType(CryptoEnums.TipoRifTemporale.MT_VERS_NORMA);
-        Date rifVersato = Util.getDate(8, Calendar.SEPTEMBER, 2013);
+        Date rifVersato = VerificaFirmaTestUtil.getDate(8, Calendar.SEPTEMBER, 2013);
         // input.setReferenceDate(rifVersato.getTime());
 
         input.setTipologiaDataRiferimento(
@@ -1348,17 +1434,19 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 1);
-        Util.assertNumeroDiMarcheOK(componente, 1);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.M7M,
-                Util.SHA1RSA, 1);
-        Util.assertFormatoMarcaOK(componente.getAroMarcaComps().get(0), SignerType.M7M,
-                Util.SHA1RSA, 1);
-        Util.assertControlliFirmeOK(componente);
-        Util.assertControlliMarcheOK(componente);
-        Util.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.M7M,
+                VerificaFirmaTestUtil.SHA1RSA, 1);
+        VerificaFirmaTestUtil.assertFormatoMarcaOK(componente.getAroMarcaComps().get(0),
+                SignerType.M7M,
+                VerificaFirmaTestUtil.SHA1RSA, 1);
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assetRifTemporaleFirmaOK(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoRifTemporale.MT_VERS_NORMA,
                 componente.getAroMarcaComps().get(0).getTmMarcaTemp());
     }
@@ -1367,7 +1455,7 @@ class VerficaFirmaTest {
     void testMarcaSconosciuta() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/test_non_firma.xml");
         // File marcaDetached = new File(FILE_FOLDER + "/test_non_firma.xml");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // verificaFirme(componente, fileWithSignature, sottoComponente, marcaDetached, dataTest);
 
         Resource fileFirmato = resourceLoader.getResource("classpath:firme/test_non_firma.xml");
@@ -1384,14 +1472,15 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 0);
-        Util.assertNumeroDiMarcheOK(componente, 1);
-        // Util.assertNumeroDiFirmeSottoComponenteOK(sottoComponente, 0);
-        // Util.assertNumeroDiMarcheSottoComponenteOK(sottoComponente, 1);
-        // Util.assertNumeroDiBusteSottoComponenteOK(sottoComponente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 1);
+        // VerificaFirmaTestUtil.assertNumeroDiFirmeSottoComponenteOK(sottoComponente, 0);
+        // VerificaFirmaTestUtil.assertNumeroDiMarcheSottoComponenteOK(sottoComponente, 1);
+        // VerificaFirmaTestUtil.assertNumeroDiBusteSottoComponenteOK(sottoComponente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
 
-        Util.assertControlloConformitaMarca(componente.getMarche("documento-secondario").get(0),
+        VerificaFirmaTestUtil.assertControlloConformitaMarca(
+                componente.getMarche("documento-secondario").get(0),
                 VerificheEnums.EsitoControllo.FORMATO_NON_CONOSCIUTO);
     }
 
@@ -1399,7 +1488,7 @@ class VerficaFirmaTest {
     void testFirmaSconosciuta() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/test_non_firma.xml");
         // File firmaDetached = new File(FILE_FOLDER + "/test_non_firma.xml");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // verificaFirmeDetached(componente, fileWithSignature, sottoComponente, firmaDetached,
         // dataTest);
 
@@ -1417,17 +1506,17 @@ class VerficaFirmaTest {
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
         // FIXME!! ATTUALMENTE IL SOTTOCOMPONENTE MUORE DENTRO LA VERIFICA FIRMA!!!
-        Util.assertNumeroDiFirmeOK(componente, 1);
-        Util.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
         assertEquals(1, componente.getFirme("sottocomponente").size());
         assertEquals(0, componente.getMarche("sottocomponente").size());
-        // Util.assertNumeroDiFirmeSottoComponenteOK(sottoComponente, 1);
-        // Util.assertNumeroDiMarcheSottoComponenteOK(sottoComponente, 0);
-        // Util.assertNumeroDiBusteSottoComponenteOK(sottoComponente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        // Util.assertControlloConformitaFirma(sottoComponente.getAroBustaCrittogs().get(0).getAroFirmaComps().get(0),
+        // VerificaFirmaTestUtil.assertNumeroDiFirmeSottoComponenteOK(sottoComponente, 1);
+        // VerificaFirmaTestUtil.assertNumeroDiMarcheSottoComponenteOK(sottoComponente, 0);
+        // VerificaFirmaTestUtil.assertNumeroDiBusteSottoComponenteOK(sottoComponente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        // VerificaFirmaTestUtil.assertControlloConformitaFirma(sottoComponente.getAroBustaCrittogs().get(0).getAroFirmaComps().get(0),
         // VerificheEnums.EsitoControllo.FORMATO_NON_CONOSCIUTO);
-        Util.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
                 VerificheEnums.EsitoControllo.FORMATO_NON_CONOSCIUTO);
     }
 
@@ -1440,7 +1529,7 @@ class VerficaFirmaTest {
     void testXML_With_SignedDataObjectProperties() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER +
         // "/xades_con_signeddataobjectproperties.xml");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // verificaFirme(componente, fileWithSignature, dataTest);
         //
         Resource fileFirmato = resourceLoader
@@ -1448,28 +1537,29 @@ class VerficaFirmaTest {
         CryptoDataToValidate input = new CryptoDataToValidate();
         input.setContenuto(new CryptoDocumentoVersato("documento-principale",
                 IOUtils.toByteArray(fileFirmato.getURL())));
-        Date dataRif = Util.getDate(20, Calendar.FEBRUARY, 2016);
+        Date dataRif = VerificaFirmaTestUtil.getDate(20, Calendar.FEBRUARY, 2016);
         input.setTipologiaDataRiferimento(
                 TipologiaDataRiferimento.verificaAllaDataSpecifica(dataRif.getTime()));
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 1);
-        Util.assertNumeroDiMarcheOK(componente, 0);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.XADES_BES,
-                Util.XMLSHA256RSA, 1);
-        Util.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.XADES_BES,
+                VerificaFirmaTestUtil.XMLSHA256RSA, 1);
+        VerificaFirmaTestUtil.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
                 VerificheEnums.EsitoControllo.POSITIVO);
-        Util.assertControlliFirmeOK(componente);
-        // Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlliFirmeOK(componente);
+        // VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
         // VerificheEnums.TipoControlli.CERTIFICATO,
         // VerificheEnums.EsitoControllo.CERTIFICATO_SCADUTO);
-        // Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        // VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
         // VerificheEnums.TipoControlli.CRL,
         // VerificheEnums.EsitoControllo.NON_NECESSARIO);
-        Util.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
     }
 
     /**
@@ -1481,7 +1571,7 @@ class VerficaFirmaTest {
     @Test
     void testXML_SIG_conteso() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/xml_sig_conteso.xml");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // verificaFirme(componente, fileWithSignature, dataTest);
 
         Resource fileFirmato = resourceLoader.getResource("classpath:firme/xml_sig_conteso.xml");
@@ -1493,20 +1583,21 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 1);
-        Util.assertNumeroDiMarcheOK(componente, 0);
-        Util.assertNumeroDiBusteOK(componente, 1);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
-        Util.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0), SignerType.XML_DSIG,
-                Util.XMLSHA256RSA, 1);
-        Util.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiBusteOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertFormatoFirmaOK(componente.getAroFirmaComps().get(0),
+                SignerType.XML_DSIG,
+                VerificaFirmaTestUtil.XMLSHA256RSA, 1);
+        VerificaFirmaTestUtil.assertControlloConformitaFirma(componente.getAroFirmaComps().get(0),
                 VerificheEnums.EsitoControllo.NON_AMMESSO_DELIB_45_CNIPA);
-        Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CERTIFICATO,
                 VerificheEnums.EsitoControllo.CERTIFICATO_SCADUTO);
-        Util.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
+        VerificaFirmaTestUtil.assertControlloFirmaKO(componente.getAroFirmaComps().get(0),
                 VerificheEnums.TipoControlli.CRL, VerificheEnums.EsitoControllo.NON_NECESSARIO);
-        Util.assertControlliMarcheOK(componente);
+        VerificaFirmaTestUtil.assertControlliMarcheOK(componente);
     }
 
     /**
@@ -1515,7 +1606,7 @@ class VerficaFirmaTest {
     @Test
     void testPdfNullPointerEx_comunitaEuropea() throws Exception {
         // File fileWithSignature = new File(FILE_FOLDER + "/pdfNullPointerEx_comunitaEuropea.pdf");
-        // Util.useDataVers(versManager);
+        // VerificaFirmaTestUtil.useDataVers(versManager);
         // verificaFirme(componente, fileWithSignature, dataTest);
 
         Resource fileFirmato = resourceLoader
@@ -1527,8 +1618,8 @@ class VerficaFirmaTest {
                 TipologiaDataRiferimento.verificaDataVersamento(dataTest.getTime()));
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
-        Util.assertNumeroDiFirmeOK(componente, 0);
-        // Util.assertControlloFirmaErrore(componente.getAroFirmaComps().get(0));
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 0);
+        // VerificaFirmaTestUtil.assertControlloFirmaErrore(componente.getAroFirmaComps().get(0));
 
     }
 
@@ -1555,11 +1646,11 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
-        Util.assertNumeroDiFirmeOK(componente, 1);
-        Util.assertNumeroDiMarcheOK(componente, 0);
-        Util.assertNumeroDiControfirmeOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 0);
+        VerificaFirmaTestUtil.assertNumeroDiControfirmeOK(componente, 0);
         // FIXME
-        // Util.assertControlloConformitaFirma(componente.getAroBustaCrittogs().get(0).getAroFirmaComps().get(0),
+        // VerificaFirmaTestUtil.assertControlloConformitaFirma(componente.getAroBustaCrittogs().get(0).getAroFirmaComps().get(0),
         // VerificheEnums.EsitoControllo.FORMATO_NON_CONFORME);
     }
 
@@ -1576,19 +1667,19 @@ class VerficaFirmaTest {
         CryptoDataToValidate input = new CryptoDataToValidate();
         input.setContenuto(new CryptoDocumentoVersato("documento-principale",
                 IOUtils.toByteArray(fileFirmato.getURL())));
-        Date rifVersato = Util.getDate(12, Calendar.DECEMBER, 2017);
+        Date rifVersato = VerificaFirmaTestUtil.getDate(12, Calendar.DECEMBER, 2017);
         input.setTipologiaDataRiferimento(
                 TipologiaDataRiferimento.verificaAllaDataSpecifica(rifVersato.getTime()));
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
 
         // sono 3 firme
-        Util.assertNumeroDiFirmeOK(componente, 3);
+        VerificaFirmaTestUtil.assertNumeroDiFirmeOK(componente, 3);
 
         // la seconda viene valutata come negatica sul controllo crittografico.
-        Util.assertControlloFirmaOK(componente.getAroFirmaComps().get(1),
+        VerificaFirmaTestUtil.assertControlloFirmaOK(componente.getAroFirmaComps().get(1),
                 VerificheEnums.TipoControlli.CRITTOGRAFICO);
-        Util.assertControlloFirmaOK(componente.getAroFirmaComps().get(1),
+        VerificaFirmaTestUtil.assertControlloFirmaOK(componente.getAroFirmaComps().get(1),
                 VerificheEnums.TipoControlli.CRITTOGRAFICO_ABILITATO);
     }
 
@@ -1637,7 +1728,7 @@ class VerficaFirmaTest {
         CryptoDataToValidate input = new CryptoDataToValidate();
         input.setContenuto(new CryptoDocumentoVersato("documento-principale",
                 IOUtils.toByteArray(fileFirmato.getURL())));
-        Date dataRif = Util.getDate(20, Calendar.FEBRUARY, 2016);
+        Date dataRif = VerificaFirmaTestUtil.getDate(20, Calendar.FEBRUARY, 2016);
         input.setTipologiaDataRiferimento(
                 TipologiaDataRiferimento.verificaAllaDataSpecifica(dataRif.getTime()));
 
@@ -1689,7 +1780,7 @@ class VerficaFirmaTest {
 
         CryptoAroCompDoc componente = verificaFirmaService.verificaFirmaAndOrMimetype(input);
         // sono 3 firme
-        Util.assertNumeroDiMarcheOK(componente, 1);
+        VerificaFirmaTestUtil.assertNumeroDiMarcheOK(componente, 1);
 
     }
 

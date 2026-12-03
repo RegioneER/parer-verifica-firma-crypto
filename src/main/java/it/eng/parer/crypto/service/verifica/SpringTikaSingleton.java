@@ -17,15 +17,15 @@ import static org.apache.tika.metadata.TikaCoreProperties.RESOURCE_NAME_KEY;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import org.apache.tika.Tika;
+import org.apache.tika.detect.DefaultDetector;
+import org.apache.tika.detect.Detector;
 import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.metadata.Metadata;
+import org.apache.tika.mime.MediaType;
+import org.apache.tika.parser.ParseContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
-
-import jakarta.annotation.PostConstruct;
 
 /**
  *
@@ -38,12 +38,11 @@ public class SpringTikaSingleton {
 
     private static final Logger log = LoggerFactory.getLogger(SpringTikaSingleton.class);
 
-    private Tika tika;
-
-    @PostConstruct
-    protected void initSingleton() {
-        tika = new Tika();
-    }
+    // Tika 4.x ha rimosso TikaConfig (config XML sostituita da JSON): il rilevamento del mimetype
+    // non richiede configurazione custom, quindi si usa direttamente DefaultDetector che carica
+    // via ServiceLoader tutti i Detector disponibili sul classpath (equivalente del precedente
+    // TikaConfig.getDefaultConfig().getDetector()).
+    private static final Detector TIKA_DETECTOR = new DefaultDetector();
 
     /**
      * Metodo rivisto e corretto a partire da quello esistente su sacerws.
@@ -59,10 +58,11 @@ public class SpringTikaSingleton {
 
             Metadata metadata = new Metadata();
             // Uso il TikaInputStream per riconoscere il mimetype application/msword (SUE #25694)
-            try (InputStream is = TikaInputStream.get(document.toURI().toURL(), metadata);) {
+            try (TikaInputStream is = TikaInputStream.get(document.toURI().toURL(), metadata);) {
 
-                metadata.set(RESOURCE_NAME_KEY, null);
-                mimeType = tika.detect(is, metadata);
+                metadata.set(RESOURCE_NAME_KEY, (String) null);
+                MediaType mime = TIKA_DETECTOR.detect(is, metadata, new ParseContext());
+                mimeType = mime.toString();
 
             } catch (IOException ex) {
                 log.atWarn().log("Impossibile leggere il file durante il calcolo del MimeType", ex);

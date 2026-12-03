@@ -11,63 +11,50 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-/*
- * To change this license header, choose License Headers in Project Properties. To change this
- * template file, choose Tools | Templates and open the template in the editor.
- */
-package it.eng.parer.crypto.web.unit;
+package it.eng.parer.crypto.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import org.bouncycastle.tsp.TimeStampToken;
-import org.bouncycastle.tsp.cms.CMSTimeStampedData;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 
-import it.eng.parer.crypto.service.verifica.OldCryptoInvoker;
+import it.eng.parer.crypto.model.ParerTSD;
+import it.eng.parer.crypto.model.ParerTST;
+import it.eng.parer.crypto.util.CryptoSpringBootTest;
 
 /**
- * Test di unita sul cryptoInvoker (attualmente utilizzato solo per TST e TSD)
+ * Test di unità per il servizio di erogazione marche temporali.
  *
  * @author Snidero_L
  */
-@SpringBootTest(properties = {
-        "cron.ca.enable=false", "cron.crl.enable=false",
-        "spring.datasource.url=jdbc:h2:mem:cryptodb-test;DB_CLOSE_DELAY=-1",
-        "logging.level.root=INFO", "logging.level.it.eng.parer.crypto=INFO" })
+@CryptoSpringBootTest
 @Deprecated(forRemoval = true, since = "Da rimuovere API-Unit test obsoleto")
-class OldCryptoInvokerTest {
+class TimeServiceTest {
 
     @Autowired
-    private OldCryptoInvoker oldCryptoInvoker;
+    private TimeService timeService;
 
     @Disabled(value = "API da dismettere")
     @Test
     @Deprecated
-    void testInvokerTST() throws Exception {
+    void testTst() {
         byte[] content = {
                 67, 105, 97, 111, 33 };
-
-        TimeStampToken tst = oldCryptoInvoker.requestTST(content);
-
+        ParerTST tst = timeService.getTst(content);
         assertNotNull(tst.getTimeStampInfo().getGenTime());
-        assertNotNull(tst.getTimeStampInfo().getSerialNumber());
     }
 
     @Disabled(value = "API da dismettere")
     @Test
     @Deprecated
-    void testInvokerTSD() throws Exception {
+    void testTsd() {
         byte[] content = {
                 67, 105, 97, 111, 33 };
-
-        CMSTimeStampedData generateTSD = oldCryptoInvoker.generateTSD(content);
-        int expectedTs = 1;
-        int actualTs = generateTSD.getTimeStampTokens().length;
-        assertEquals(expectedTs, actualTs);
+        ParerTSD tsd = timeService.getTsd(content);
+        ParerTST[] timeStampTokens = tsd.getTimeStampTokens();
+        assertEquals(1, timeStampTokens.length);
+        assertNotNull(tsd.getTimeStampTokens()[0].getTimeStampInfo().getGenTime());
     }
-
 }

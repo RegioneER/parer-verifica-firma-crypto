@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-package it.eng.parer.crypto.web.unit;
+package it.eng.parer.crypto.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -28,24 +28,20 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 
-import it.eng.parer.crypto.service.ExtractorService;
 import it.eng.parer.crypto.service.model.CryptoP7mUnsigned;
+import it.eng.parer.crypto.util.CryptoSpringBootTest;
 
 /**
  * Test di unità per l'estrattore di P7M
  *
  * @author Snidero_L
  */
-@SpringBootTest(properties = {
-        "cron.ca.enable=false", "cron.crl.enable=false",
-        "spring.datasource.url=jdbc:h2:mem:cryptodb-test;DB_CLOSE_DELAY=-1",
-        "logging.level.root=INFO", "logging.level.it.eng.parer.crypto=INFO" })
+@CryptoSpringBootTest
 @TestInstance(Lifecycle.PER_CLASS)
-class ExtractorTest {
+class ExtractorServiceTest {
 
     @Autowired
     private ResourceLoader resourceLoader;

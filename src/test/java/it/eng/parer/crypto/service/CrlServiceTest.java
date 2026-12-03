@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-package it.eng.parer.crypto.web.unit;
+package it.eng.parer.crypto.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -23,23 +23,19 @@ import java.util.List;
 import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 
 import it.eng.parer.crypto.model.ParerCRL;
-import it.eng.parer.crypto.service.CrlService;
+import it.eng.parer.crypto.util.CryptoSpringBootTest;
 
 /**
  * Test di unità per il servizio di gestione delle CRL.
  *
  * @author Snidero_L
  */
-@SpringBootTest(properties = {
-        "cron.ca.enable=false", "cron.crl.enable=false",
-        "spring.datasource.url=jdbc:h2:mem:cryptodb-test;DB_CLOSE_DELAY=-1",
-        "logging.level.root=INFO", "logging.level.it.eng.parer.crypto=INFO" })
-class CrlTest {
+@CryptoSpringBootTest
+class CrlServiceTest {
 
     @Autowired
     private CrlService crlService;

@@ -15,7 +15,8 @@ function topFunction() {
 
 
 function filter (element,what) {
-    var value = $(element).val().toLowerCase();
+    // $(element).val() è undefined se element non è un campo di input (es. il link "clear")
+    var value = ($(element).val() || '').toLowerCase();
     
     if (value == '') {
         $('#'+what+' > li').show();
@@ -104,6 +105,23 @@ document.addEventListener('DOMContentLoaded', (event) => {
 		hljs.highlightBlock(block);
 	});
 });
+
+// "back to top" button (replaces inline onclick, disallowed by CSP script-src)
+$(document).on('click', '#btnup', function () {
+	topFunction();
+});
+
+// filtro elenco variabili d'ambiente (replaces inline onkeyup/onclick, disallowed by CSP script-src)
+$(document).on('keyup', 'input[data-filter-target]', function () {
+	filter(this, $(this).data('filter-target'));
+});
+$(document).on('click', 'a[data-filter-target]', function (event) {
+	event.preventDefault();
+	var $input = $(this).siblings('input[data-filter-target]');
+	$input.val('');
+	filter(this, $(this).data('filter-target'));
+});
+
 // add HighlightJS-badge (options are optional)
 $(document).ready(function() {
 	// add HighlightJS-badge (options are optional)
